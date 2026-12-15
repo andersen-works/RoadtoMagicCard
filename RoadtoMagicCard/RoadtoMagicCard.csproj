@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>Andersen</Author>
+    <Name>Road to Magic Card</Name>
+    <Punchline>マウント「マジックカード」入手を支援します。</Punchline>
+    <Description>トリプルトライアドNo.1～312の進捗表示と、収集作業の自動化。</Description>
+    <Tags>triple triad;mount;automation</Tags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ECommons" Version="3.2.1.28" />
+    <EmbeddedResource Include="Data\cards.json" LogicalName="cards.json" />
+  </ItemGroup>
+</Project>
