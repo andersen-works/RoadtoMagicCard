@@ -1,0 +1,47 @@
+name: Build RoadtoMagicCard
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Download Dalamud
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\dalamud"
+          Invoke-WebRequest https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile "$env:RUNNER_TEMP\dalamud.zip"
+          Expand-Archive "$env:RUNNER_TEMP\dalamud.zip" $dir
+          "DALAMUD_HOME=$dir" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Build
+        shell: pwsh
+        run: dotnet build RoadtoMagicCard/RoadtoMagicCard.csproj -c Release
+      - name: Collect zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          $zip = Get-ChildItem -Recurse -Filter latest.zip -Path RoadtoMagicCard |
+            Where-Object { $_.FullName -match "Release" } | Select-Object -First 1
+          if (-not $zip) { throw "latest.zip not found" }
+          Copy-Item $zip.FullName out/RoadtoMagicCard.zip
+          Get-ChildItem out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RoadtoMagicCard
+          path: out/RoadtoMagicCard.zip
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/RoadtoMagicCard.zip
